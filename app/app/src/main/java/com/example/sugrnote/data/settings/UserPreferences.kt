@@ -1,6 +1,8 @@
 package com.example.sugrnote.data.settings
 
 import com.example.sugrnote.domain.model.GlucoseUnit
+import com.example.sugrnote.domain.model.LongActingInsulin
+import com.example.sugrnote.domain.model.ShortActingInsulin
 
 enum class ThemeMode {
     SYSTEM, LIGHT, DARK
@@ -22,5 +24,7 @@ data class UserPreferences(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val darkThemeStyle: DarkThemeStyle = DarkThemeStyle.STANDARD,
     val is24HourClock: Boolean = false,
-    val dateFormat: DateFormatOption = DateFormatOption.MMM_DD_YYYY
+    val dateFormat: DateFormatOption = DateFormatOption.MMM_DD_YYYY,
+    val longActingInsulin: LongActingInsulin? = null,
+    val shortActingInsulin: ShortActingInsulin? = null
 )

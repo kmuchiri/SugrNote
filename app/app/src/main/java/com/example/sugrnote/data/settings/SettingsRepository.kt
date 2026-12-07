@@ -9,6 +9,8 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.sugrnote.domain.model.GlucoseUnit
+import com.example.sugrnote.domain.model.LongActingInsulin
+import com.example.sugrnote.domain.model.ShortActingInsulin
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -16,7 +18,7 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(na
 
 class SettingsRepository(private val context: Context) {
 
-    private object Keys {
+    internal object Keys {
         val GLUCOSE_UNIT = stringPreferencesKey("glucose_unit")
         val LOW_THRESHOLD = floatPreferencesKey("low_threshold_mg_dl")
         val HIGH_THRESHOLD = floatPreferencesKey("high_threshold_mg_dl")
@@ -24,27 +26,35 @@ class SettingsRepository(private val context: Context) {
         val DARK_THEME_STYLE = stringPreferencesKey("dark_theme_style")
         val IS_24_HOUR_CLOCK = booleanPreferencesKey("is_24_hour_clock")
         val DATE_FORMAT = stringPreferencesKey("date_format")
+        val LONG_ACTING_INSULIN = stringPreferencesKey("long_acting_insulin")
+        val SHORT_ACTING_INSULIN = stringPreferencesKey("short_acting_insulin")
     }
 
-    val preferencesFlow: Flow<UserPreferences> = context.dataStore.data.map { prefs ->
-        UserPreferences(
-            glucoseUnit = prefs[Keys.GLUCOSE_UNIT]?.let {
-                try { GlucoseUnit.valueOf(it) } catch (_: Exception) { GlucoseUnit.MG_DL }
-            } ?: GlucoseUnit.MG_DL,
-            lowThresholdMgDl = prefs[Keys.LOW_THRESHOLD] ?: 70f,
-            highThresholdMgDl = prefs[Keys.HIGH_THRESHOLD] ?: 180f,
-            themeMode = prefs[Keys.THEME_MODE]?.let {
-                try { ThemeMode.valueOf(it) } catch (_: Exception) { ThemeMode.SYSTEM }
-            } ?: ThemeMode.SYSTEM,
-            darkThemeStyle = prefs[Keys.DARK_THEME_STYLE]?.let {
-                try { DarkThemeStyle.valueOf(it) } catch (_: Exception) { DarkThemeStyle.STANDARD }
-            } ?: DarkThemeStyle.STANDARD,
-            is24HourClock = prefs[Keys.IS_24_HOUR_CLOCK] ?: false,
-            dateFormat = prefs[Keys.DATE_FORMAT]?.let {
-                try { DateFormatOption.valueOf(it) } catch (_: Exception) { DateFormatOption.MMM_DD_YYYY }
-            } ?: DateFormatOption.MMM_DD_YYYY
-        )
+    companion object {
+        internal fun toUserPreferences(prefs: Preferences): UserPreferences {
+            return UserPreferences(
+                glucoseUnit = prefs[Keys.GLUCOSE_UNIT]?.let {
+                    try { GlucoseUnit.valueOf(it) } catch (_: Exception) { GlucoseUnit.MG_DL }
+                } ?: GlucoseUnit.MG_DL,
+                lowThresholdMgDl = prefs[Keys.LOW_THRESHOLD] ?: 70f,
+                highThresholdMgDl = prefs[Keys.HIGH_THRESHOLD] ?: 180f,
+                themeMode = prefs[Keys.THEME_MODE]?.let {
+                    try { ThemeMode.valueOf(it) } catch (_: Exception) { ThemeMode.SYSTEM }
+                } ?: ThemeMode.SYSTEM,
+                darkThemeStyle = prefs[Keys.DARK_THEME_STYLE]?.let {
+                    try { DarkThemeStyle.valueOf(it) } catch (_: Exception) { DarkThemeStyle.STANDARD }
+                } ?: DarkThemeStyle.STANDARD,
+                is24HourClock = prefs[Keys.IS_24_HOUR_CLOCK] ?: false,
+                dateFormat = prefs[Keys.DATE_FORMAT]?.let {
+                    try { DateFormatOption.valueOf(it) } catch (_: Exception) { DateFormatOption.MMM_DD_YYYY }
+                } ?: DateFormatOption.MMM_DD_YYYY,
+                longActingInsulin = LongActingInsulin.fromStoredName(prefs[Keys.LONG_ACTING_INSULIN]),
+                shortActingInsulin = ShortActingInsulin.fromStoredName(prefs[Keys.SHORT_ACTING_INSULIN])
+            )
+        }
     }
+
+    val preferencesFlow: Flow<UserPreferences> = context.dataStore.data.map(::toUserPreferences)
 
     suspend fun setGlucoseUnit(unit: GlucoseUnit) {
         context.dataStore.edit { it[Keys.GLUCOSE_UNIT] = unit.name }
@@ -72,5 +82,25 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setDateFormat(format: DateFormatOption) {
         context.dataStore.edit { it[Keys.DATE_FORMAT] = format.name }
+    }
+
+    suspend fun setLongActingInsulin(insulin: LongActingInsulin?) {
+        context.dataStore.edit { prefs ->
+            if (insulin != null) {
+                prefs[Keys.LONG_ACTING_INSULIN] = insulin.name
+            } else {
+                prefs.remove(Keys.LONG_ACTING_INSULIN)
+            }
+        }
+    }
+
+    suspend fun setShortActingInsulin(insulin: ShortActingInsulin?) {
+        context.dataStore.edit { prefs ->
+            if (insulin != null) {
+                prefs[Keys.SHORT_ACTING_INSULIN] = insulin.name
+            } else {
+                prefs.remove(Keys.SHORT_ACTING_INSULIN)
+            }
+        }
     }
 }

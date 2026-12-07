@@ -19,6 +19,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.Medication
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -46,6 +47,8 @@ import com.example.sugrnote.data.settings.DarkThemeStyle
 import com.example.sugrnote.data.settings.ThemeMode
 import com.example.sugrnote.domain.model.LongActingInsulin
 import com.example.sugrnote.domain.model.ShortActingInsulin
+import com.example.sugrnote.domain.util.DateTimeUtils
+import com.example.sugrnote.domain.util.HbA1cUtils
 import com.example.sugrnote.ui.overview.MyCustomFontFamily
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -54,9 +57,11 @@ fun YouScreen(
     viewModel: YouViewModel,
     onNavigateToSettings: () -> Unit,
     onNavigateToDateTimeSettings: () -> Unit,
+    onNavigateToHbA1c: () -> Unit,
     onNavigateToExport: () -> Unit
 ) {
     val prefs by viewModel.userPreferences.collectAsState()
+    val latestHbA1c by viewModel.latestHbA1cTest.collectAsState()
     var showThemeDialog by remember { mutableStateOf(false) }
     var showLongActingDialog by remember { mutableStateOf(false) }
     var showShortActingDialog by remember { mutableStateOf(false) }
@@ -189,6 +194,36 @@ fun YouScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { showShortActingDialog = true }
+            )
+
+            Text(
+                "Lab Results",
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 8.dp)
+            )
+            ListItem(
+                headlineContent = { Text("HbA1c Tests") },
+                supportingContent = {
+                    val summary = latestHbA1c?.let {
+                        "Latest: ${HbA1cUtils.formatPercentage(it.percentage)} • ${
+                            DateTimeUtils.formatDate(it.toLocalDate(), prefs)
+                        }"
+                    } ?: "Record HbA1c percentage and test date"
+                    Text(summary)
+                },
+                leadingContent = {
+                    Icon(Icons.Default.Science, contentDescription = null)
+                },
+                trailingContent = {
+                    Icon(
+                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onNavigateToHbA1c)
             )
 
             Text(

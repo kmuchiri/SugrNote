@@ -13,11 +13,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.example.sugrnote.data.local.AppDatabase
 import com.example.sugrnote.data.repository.GlucoseRepository
+import com.example.sugrnote.data.repository.HbA1cRepository
 import com.example.sugrnote.data.settings.SettingsRepository
 import com.example.sugrnote.ui.entry.EntryScreen
 import com.example.sugrnote.ui.entry.EntryViewModel
 import com.example.sugrnote.ui.export.ExportScreen
 import com.example.sugrnote.ui.export.ExportViewModel
+import com.example.sugrnote.ui.hba1c.HbA1cScreen
+import com.example.sugrnote.ui.hba1c.HbA1cViewModel
 import com.example.sugrnote.ui.logbook.LogbookScreen
 import com.example.sugrnote.ui.logbook.LogbookViewModel
 import com.example.sugrnote.ui.overview.OverviewScreen
@@ -39,6 +42,7 @@ object Routes {
     const val TRENDS = "trends"
     const val ENTRY = "entry"
     const val EXPORT = "export"
+    const val HBA1C = "hba1c"
 }
 
 @Composable
@@ -50,6 +54,7 @@ fun AppNavHost(
     val context = LocalContext.current
     val database = AppDatabase.getInstance(context)
     val glucoseRepository = GlucoseRepository(database.glucoseEntryDao())
+    val hbA1cRepository = HbA1cRepository(database.hbA1cTestDao())
     val settingsRepository = SettingsRepository(context)
 
     NavHost(
@@ -108,7 +113,7 @@ fun AppNavHost(
                 factory = object : ViewModelProvider.Factory {
                     @Suppress("UNCHECKED_CAST")
                     override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                        YouViewModel(settingsRepository) as T
+                        YouViewModel(settingsRepository, hbA1cRepository) as T
                 }
             )
             YouScreen(
@@ -119,9 +124,26 @@ fun AppNavHost(
                 onNavigateToDateTimeSettings = {
                     navController.navigate(Routes.DATE_TIME_SETTINGS)
                 },
+                onNavigateToHbA1c = {
+                    navController.navigate(Routes.HBA1C)
+                },
                 onNavigateToExport = {
                     navController.navigate(Routes.EXPORT)
                 }
+            )
+        }
+
+        composable(Routes.HBA1C) {
+            val vm: HbA1cViewModel = viewModel(
+                factory = object : ViewModelProvider.Factory {
+                    @Suppress("UNCHECKED_CAST")
+                    override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                        HbA1cViewModel(hbA1cRepository, settingsRepository) as T
+                }
+            )
+            HbA1cScreen(
+                viewModel = vm,
+                onNavigateBack = { navController.popBackStack() }
             )
         }
 

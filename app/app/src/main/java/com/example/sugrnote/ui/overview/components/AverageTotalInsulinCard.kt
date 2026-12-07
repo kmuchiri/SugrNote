@@ -44,7 +44,7 @@ fun AverageTotalInsulinCard(
     insulinPeriodStats: Map<StatsPeriod, StateFlow<InsulinPeriodStats>>,
     modifier: Modifier = Modifier
 ) {
-    var selectedPeriod by remember { mutableStateOf(StatsPeriod.DAYS_7) }
+    var selectedPeriod by remember { mutableStateOf(StatsPeriod.HOURS_24) }
 
     Card(
         modifier = modifier

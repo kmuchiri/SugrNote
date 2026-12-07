@@ -143,6 +143,14 @@ fun OverviewScreen(
                 prefs = prefs
             )
 
+            if (latestLongActingEntry != null || latestShortActingEntry != null || insulinStats24h.total > 0f) {
+                Spacer(Modifier.height(8.dp))
+                AverageTotalInsulinCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    insulinPeriodStats = viewModel.insulinPeriodStats
+                )
+            }
+
             Spacer(Modifier.height(8.dp))
 
             AveragesByMealCard(
@@ -151,14 +159,7 @@ fun OverviewScreen(
                 prefs = prefs
             )
 
-            Spacer(Modifier.height(8.dp))
-
-            if (latestLongActingEntry != null || latestShortActingEntry != null || insulinStats24h.total > 0f) {
-                AverageTotalInsulinCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    insulinPeriodStats = viewModel.insulinPeriodStats
-                )
-            }
+            Spacer(Modifier.height(88.dp))
         }
     }
 }

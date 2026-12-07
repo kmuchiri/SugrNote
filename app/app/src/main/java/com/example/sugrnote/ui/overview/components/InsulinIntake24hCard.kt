@@ -10,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.sugrnote.data.local.GlucoseEntry
 import com.example.sugrnote.data.settings.UserPreferences
@@ -21,7 +22,7 @@ import java.time.ZoneId
 @Composable
 fun InsulinIntake24hCard(
     modifier: Modifier = Modifier,
-    insulinStats24h: InsulinStats24h,
+    insulinStats24h: InsulinStats24h? = null,
     latestLongActingEntry: GlucoseEntry?,
     latestShortActingEntry: GlucoseEntry?,
     prefs: UserPreferences
@@ -39,42 +40,38 @@ fun InsulinIntake24hCard(
                 .padding(16.dp)
         ) {
             Text(
-                "Insulin (24h)",
+                "Last Injection Taken",
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(8.dp))
 
-            if (insulinStats24h.totalInjections > 0) {
+            if (latestLongActingEntry != null || latestShortActingEntry != null) {
                 val formatInsulin = { value: Float -> if (value % 1 == 0f) value.toInt().toString() else String.format("%.1f", value) }
 
-                // Total units
-                Text(
-                    "${formatInsulin(insulinStats24h.total)}u",
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    "${insulinStats24h.totalInjections} injection(s)",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Spacer(Modifier.height(12.dp))
-
                 // Last Long Acting injection
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(Color(0xFF9C27B0)))
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        "Long Acting",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
                 if (latestLongActingEntry != null) {
+                    val units = latestLongActingEntry.longActingUnits ?: 0f
                     val longZoned = Instant.ofEpochMilli(latestLongActingEntry.dateTime)
                         .atZone(ZoneId.systemDefault())
+
+                    Text(
+                        "${formatInsulin(units)}u",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(Color(0xFF9C27B0)))
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            "Long Acting",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Spacer(Modifier.height(2.dp))
                     Text(
                         DateTimeUtils.formatRelativeDateTime(longZoned, prefs),
                         style = MaterialTheme.typography.bodySmall,
@@ -82,6 +79,23 @@ fun InsulinIntake24hCard(
                         modifier = Modifier.padding(start = 14.dp)
                     )
                 } else {
+                    Text(
+                        "—",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(Color(0xFF9C27B0)))
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            "Long Acting",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Spacer(Modifier.height(2.dp))
                     Text(
                         "None",
                         style = MaterialTheme.typography.bodySmall,
@@ -93,18 +107,28 @@ fun InsulinIntake24hCard(
                 Spacer(Modifier.height(8.dp))
 
                 // Last Short Acting injection
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(Color(0xFF2196F3)))
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        "Short Acting",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
                 if (latestShortActingEntry != null) {
+                    val units = latestShortActingEntry.shortActingUnits ?: 0f
                     val shortZoned = Instant.ofEpochMilli(latestShortActingEntry.dateTime)
                         .atZone(ZoneId.systemDefault())
+
+                    Text(
+                        "${formatInsulin(units)}u",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(Color(0xFF2196F3)))
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            "Short Acting",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Spacer(Modifier.height(2.dp))
                     Text(
                         DateTimeUtils.formatRelativeDateTime(shortZoned, prefs),
                         style = MaterialTheme.typography.bodySmall,
@@ -112,6 +136,23 @@ fun InsulinIntake24hCard(
                         modifier = Modifier.padding(start = 14.dp)
                     )
                 } else {
+                    Text(
+                        "—",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(Color(0xFF2196F3)))
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            "Short Acting",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Spacer(Modifier.height(2.dp))
                     Text(
                         "None",
                         style = MaterialTheme.typography.bodySmall,

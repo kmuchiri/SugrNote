@@ -65,11 +65,12 @@ fun AveragesByMealCard(
             SingleChoiceSegmentedButtonRow(
                 modifier = Modifier.fillMaxWidth()
             ) {
-                StatsPeriod.entries.forEachIndexed { index, period ->
+                val periods = remember { StatsPeriod.entries.filter { it != StatsPeriod.HOURS_24 } }
+                periods.forEachIndexed { index, period ->
                     SegmentedButton(
                         shape = SegmentedButtonDefaults.itemShape(
                             index = index,
-                            count = StatsPeriod.entries.size,
+                            count = periods.size,
                             baseShape = RoundedCornerShape(8.dp)
                         ),
                         onClick = { selectedPeriod = period },

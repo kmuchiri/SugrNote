@@ -41,6 +41,7 @@ data class InsulinStats24h(
  * Defines the time periods available for glucose averages.
  */
 enum class StatsPeriod(val label: String, val daysBack: Int) {
+    HOURS_24("24H", 1),
     DAYS_7("7D", 7),
     DAYS_14("14D", 14),
     DAYS_30("30D", 30),

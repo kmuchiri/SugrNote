@@ -25,7 +25,6 @@ import com.example.sugrnote.ui.logbook.LogbookScreen
 import com.example.sugrnote.ui.logbook.LogbookViewModel
 import com.example.sugrnote.ui.overview.OverviewScreen
 import com.example.sugrnote.ui.overview.OverviewViewModel
-import com.example.sugrnote.ui.settings.DateTimeSettingsScreen
 import com.example.sugrnote.ui.settings.SettingsScreen
 import com.example.sugrnote.ui.settings.SettingsViewModel
 import com.example.sugrnote.ui.trends.TrendsScreen
@@ -38,7 +37,6 @@ object Routes {
     const val LOGBOOK = "logbook"
     const val YOU = "you"
     const val SETTINGS = "settings"
-    const val DATE_TIME_SETTINGS = "date_time_settings"
     const val TRENDS = "trends"
     const val ENTRY = "entry"
     const val EXPORT = "export"
@@ -121,9 +119,6 @@ fun AppNavHost(
                 onNavigateToSettings = {
                     navController.navigate(Routes.SETTINGS)
                 },
-                onNavigateToDateTimeSettings = {
-                    navController.navigate(Routes.DATE_TIME_SETTINGS)
-                },
                 onNavigateToHbA1c = {
                     navController.navigate(Routes.HBA1C)
                 },
@@ -174,22 +169,6 @@ fun AppNavHost(
                 onNavigateBack = { navController.popBackStack() }
             )
         }
-
-        composable(Routes.DATE_TIME_SETTINGS) {
-            val vm: SettingsViewModel = viewModel(
-                factory = object : ViewModelProvider.Factory {
-                    @Suppress("UNCHECKED_CAST")
-                    override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                        SettingsViewModel(settingsRepository) as T
-                }
-            )
-            DateTimeSettingsScreen(
-                viewModel = vm,
-                onNavigateBack = { navController.popBackStack() }
-            )
-        }
-
-
 
         composable(
             route = "${Routes.ENTRY}?entryId={entryId}",

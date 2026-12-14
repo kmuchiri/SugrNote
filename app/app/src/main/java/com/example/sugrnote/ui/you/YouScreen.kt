@@ -56,7 +56,6 @@ import com.example.sugrnote.ui.overview.MyCustomFontFamily
 fun YouScreen(
     viewModel: YouViewModel,
     onNavigateToSettings: () -> Unit,
-    onNavigateToDateTimeSettings: () -> Unit,
     onNavigateToHbA1c: () -> Unit,
     onNavigateToExport: () -> Unit
 ) {
@@ -130,7 +129,8 @@ fun YouScreen(
                 modifier = Modifier.padding(start = 16.dp, top = 24.dp, bottom = 8.dp)
             )
             ListItem(
-                headlineContent = { Text("Manage Glucose Unit and Threshold") },
+                headlineContent = { Text("Settings") },
+                supportingContent = { Text("Glucose unit, thresholds, date and time") },
                 leadingContent = {
                     Icon(Icons.Default.Settings, contentDescription = null)
                 },
@@ -143,22 +143,6 @@ fun YouScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(onClick = onNavigateToSettings)
-            )
-
-            ListItem(
-                headlineContent = { Text("Date and time") },
-                leadingContent = {
-                    Icon(Icons.Default.Settings, contentDescription = null)
-                },
-                trailingContent = {
-                    Icon(
-                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = null
-                    )
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onNavigateToDateTimeSettings)
             )
 
             Text(

@@ -10,8 +10,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -124,7 +125,8 @@ private fun MainScreen(initialRoute: String = Routes.OVERVIEW) {
     val currentDestination = navBackStackEntry?.destination
 
     val bottomNavItems = listOf(
-        BottomNavItem(Routes.OVERVIEW, "Overview", Icons.Default.BarChart),
+        BottomNavItem(Routes.OVERVIEW, "Overview", Icons.Default.Home),
+        BottomNavItem(Routes.INSIGHTS, "Insights", Icons.Default.BarChart),
         BottomNavItem(Routes.LOGBOOK, "Logbook", Icons.AutoMirrored.Filled.List),
         BottomNavItem(Routes.YOU, "You", Icons.Default.Person)
     )

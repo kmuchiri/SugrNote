@@ -21,6 +21,8 @@ import com.example.sugrnote.ui.export.ExportScreen
 import com.example.sugrnote.ui.export.ExportViewModel
 import com.example.sugrnote.ui.hba1c.HbA1cScreen
 import com.example.sugrnote.ui.hba1c.HbA1cViewModel
+import com.example.sugrnote.ui.insights.InsightsScreen
+import com.example.sugrnote.ui.insights.InsightsViewModel
 import com.example.sugrnote.ui.logbook.LogbookScreen
 import com.example.sugrnote.ui.logbook.LogbookViewModel
 import com.example.sugrnote.ui.overview.OverviewScreen
@@ -34,6 +36,7 @@ import com.example.sugrnote.ui.you.YouViewModel
 
 object Routes {
     const val OVERVIEW = "overview"
+    const val INSIGHTS = "insights"
     const val LOGBOOK = "logbook"
     const val YOU = "you"
     const val SETTINGS = "settings"
@@ -83,8 +86,28 @@ fun AppNavHost(
                 },
                 onEntryClick = { entryId ->
                     navController.navigate("${Routes.ENTRY}?entryId=$entryId")
+                },
+                onNavigateToInsights = {
+                    navController.navigate(Routes.INSIGHTS) {
+                        popUpTo(navController.graph.startDestinationId) {
+                            saveState = true
+                        }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
                 }
             )
+        }
+
+        composable(Routes.INSIGHTS) {
+            val vm: InsightsViewModel = viewModel(
+                factory = object : ViewModelProvider.Factory {
+                    @Suppress("UNCHECKED_CAST")
+                    override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                        InsightsViewModel(glucoseRepository, hbA1cRepository, settingsRepository) as T
+                }
+            )
+            InsightsScreen(viewModel = vm)
         }
 
         composable(Routes.LOGBOOK) {

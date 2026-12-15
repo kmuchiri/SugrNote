@@ -60,7 +60,9 @@ import androidx.compose.ui.unit.sp
 import com.example.sugrnote.data.local.HbA1cTest
 import com.example.sugrnote.data.settings.UserPreferences
 import com.example.sugrnote.domain.util.DateTimeUtils
+import com.example.sugrnote.domain.util.GlucoseUnitConverter
 import com.example.sugrnote.domain.util.HbA1cUtils
+import com.example.sugrnote.ui.common.SugrCard
 import com.example.sugrnote.ui.overview.MyCustomFontFamily
 import java.time.LocalDate
 
@@ -230,16 +232,16 @@ private fun HbA1cTestCard(
     onClick: () -> Unit,
     onDelete: () -> Unit
 ) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    // ADAG estimated average glucose formula: eAG (mg/dL) = 28.7 * A1c - 46.7
+    val eagMgDl = (28.7f * test.percentage - 46.7f).coerceAtLeast(0f)
+    val eagFormatted = "${GlucoseUnitConverter.format(eagMgDl, prefs.glucoseUnit)} ${prefs.glucoseUnit.displayLabel}"
+
+    SugrCard(
+        modifier = Modifier.fillMaxWidth(),
+        onClick = onClick
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
@@ -269,8 +271,8 @@ private fun HbA1cTestCard(
                 }
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = DateTimeUtils.formatDate(test.toLocalDate(), prefs),
-                    style = MaterialTheme.typography.bodyMedium,
+                    text = "${DateTimeUtils.formatDate(test.toLocalDate(), prefs)} · ~$eagFormatted avg",
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }

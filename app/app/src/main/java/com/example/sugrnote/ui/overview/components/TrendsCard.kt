@@ -60,16 +60,7 @@ fun TrendsCard(
         }
 
         SugrSectionHeader(
-            title = "Glucose Trend",
-            trailing = tirPercent?.let { pct ->
-                {
-                    SugrStatusPill(
-                        text = "$pct% in range",
-                        containerColor = if (pct >= 70) StatusInRange.copy(alpha = 0.16f) else sugrColors.subtleTileContainer,
-                        contentColor = if (pct >= 70) StatusInRange else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
+            title = "Glucose Trend"
         )
 
         Spacer(Modifier.height(12.dp))

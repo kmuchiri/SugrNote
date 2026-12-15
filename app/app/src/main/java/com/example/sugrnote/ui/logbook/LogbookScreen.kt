@@ -412,7 +412,7 @@ private fun LogbookEntryCard(
     val gradientBrush = Brush.horizontalGradient(
         colorStops = arrayOf(
             0.0f to Color.Transparent,
-            0.7f to Color.Transparent,
+            0.65f to Color.Transparent,
             1.0f to statusColor.copy(alpha = washAlpha)
         )
     )

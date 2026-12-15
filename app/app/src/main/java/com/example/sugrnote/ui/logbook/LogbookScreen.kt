@@ -174,21 +174,21 @@ fun LogbookScreen(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(top = 6.dp, bottom = 2.dp),
+                                        .padding(top = 8.dp, bottom = 8.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
                                         text = dateHeader,
-                                        style = MaterialTheme.typography.titleSmall,
+                                        style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.primary
                                     )
                                     Text(
-                                        text = "${pluralize(entriesForDate.size, "reading")} · avg ${
-                                            GlucoseUnitConverter.format(dayAvg, prefs.glucoseUnit)
-                                        }",
-                                        style = MaterialTheme.typography.labelSmall,
+                                        text = "${pluralize(entriesForDate.size, "reading")} · ${
+                                            GlucoseUnitConverter.format(dayAvg, prefs.glucoseUnit) 
+                                        } ${prefs.glucoseUnit.displayLabel}",
+                                        style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }

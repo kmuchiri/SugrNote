@@ -13,11 +13,39 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import com.example.sugrnote.data.settings.DarkThemeStyle
 import com.example.sugrnote.data.settings.ThemeMode
+
+@Immutable
+data class SugrExtendedColors(
+    val longActing: Color,
+    val shortActing: Color,
+    val foodAccent: Color,
+    val exerciseAccent: Color,
+    val cardContainer: Color,
+    val cardBorder: Color,
+    val subtleTileContainer: Color,
+    val isDark: Boolean
+)
+
+val LocalSugrColors = staticCompositionLocalOf {
+    SugrExtendedColors(
+        longActing = InsulinLongActingLight,
+        shortActing = InsulinShortActingLight,
+        foodAccent = FoodAccentLight,
+        exerciseAccent = ExerciseAccentLight,
+        cardContainer = SurfaceLightCard,
+        cardBorder = Color(0x1F000000),
+        subtleTileContainer = Color(0xFFECEFF4),
+        isDark = false
+    )
+}
 
 private val DarkColorScheme = darkColorScheme(
     primary = Blue80,
@@ -91,7 +119,8 @@ fun SugrNoteTheme(
         else -> LightColorScheme
     }
 
-    val colorScheme = if (isDark && darkThemeStyle == DarkThemeStyle.OLED) {
+    val isOled = isDark && darkThemeStyle == DarkThemeStyle.OLED
+    val colorScheme = if (isOled) {
         baseColorScheme.copy(
             background = Color.Black,
             surface = Color.Black
@@ -100,9 +129,35 @@ fun SugrNoteTheme(
         baseColorScheme
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+    val sugrColors = if (isDark) {
+        SugrExtendedColors(
+            longActing = InsulinLongActingDark,
+            shortActing = InsulinShortActingDark,
+            foodAccent = FoodAccentDark,
+            exerciseAccent = ExerciseAccentDark,
+            cardContainer = if (isOled) SurfaceOledCard else SurfaceDarkCard,
+            cardBorder = colorScheme.outlineVariant.copy(alpha = if (isOled) 0.55f else 0.45f),
+            subtleTileContainer = if (isOled) Color(0xFF1B1D22) else Color(0xFF2B2E34),
+            isDark = true
+        )
+    } else {
+        SugrExtendedColors(
+            longActing = InsulinLongActingLight,
+            shortActing = InsulinShortActingLight,
+            foodAccent = FoodAccentLight,
+            exerciseAccent = ExerciseAccentLight,
+            cardContainer = SurfaceLightCard,
+            cardBorder = colorScheme.outlineVariant.copy(alpha = 0.6f),
+            subtleTileContainer = Color(0xFFEAEEF5),
+            isDark = false
+        )
+    }
+
+    CompositionLocalProvider(LocalSugrColors provides sugrColors) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            content = content
+        )
+    }
 }

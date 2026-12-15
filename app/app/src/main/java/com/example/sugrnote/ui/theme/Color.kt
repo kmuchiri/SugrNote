@@ -23,10 +23,25 @@ val Gray95 = Color(0xFFF1F3F4)
 val Gray99 = Color(0xFFFDFBFF)
 
 // Status colors
+val StatusVeryLow = Color(0xFFB71C1C)
 val StatusLow = Color(0xFFE53935)
 val StatusInRange = Color(0xFF43A047)
 val StatusHigh = Color(0xFFFF8F00)
+val StatusVeryHigh = Color(0xFFE65100)
+
+// Semantic insulin colors (accessible on Light & Dark/OLED surfaces)
+val InsulinLongActingLight = Color(0xFF8E24AA)
+val InsulinLongActingDark = Color(0xFFCE93D8)
+val InsulinShortActingLight = Color(0xFF1976D2)
+val InsulinShortActingDark = Color(0xFF64B5F6)
+val FoodAccentLight = Color(0xFFEF6C00)
+val FoodAccentDark = Color(0xFFFFB74D)
+val ExerciseAccentLight = Color(0xFF00897B)
+val ExerciseAccentDark = Color(0xFF4DB6AC)
 
 // Surface variants
 val SurfaceDark = Color(0xFF1A1C1E)
 val SurfaceLight = Color(0xFFFDFBFF)
+val SurfaceOledCard = Color(0xFF121316)
+val SurfaceDarkCard = Color(0xFF212327)
+val SurfaceLightCard = Color(0xFFF5F7FA)

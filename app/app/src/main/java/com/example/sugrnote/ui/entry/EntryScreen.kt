@@ -379,10 +379,6 @@ fun EntryScreen(
             // 2. Glucose Reading Input (Hero entry with live status pill)
             Column {
                 val parsedDisplay = viewModel.glucoseValueText.toFloatOrNull()
-                val liveStatus = parsedDisplay?.takeIf { it > 0f }?.let { v ->
-                    val mgDl = GlucoseUnitConverter.toMgDl(v, prefs.glucoseUnit)
-                    GlucoseStatus.fromValue(mgDl, prefs.lowThresholdMgDl, prefs.highThresholdMgDl)
-                }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -394,18 +390,6 @@ fun EntryScreen(
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Medium
                     )
-                    if (liveStatus != null) {
-                        val (label, color) = when (liveStatus) {
-                            GlucoseStatus.LOW -> "Low" to StatusLow
-                            GlucoseStatus.IN_RANGE -> "In Range" to StatusInRange
-                            GlucoseStatus.HIGH -> "High" to StatusHigh
-                        }
-                        SugrStatusPill(
-                            text = label,
-                            containerColor = color.copy(alpha = 0.2f),
-                            contentColor = color
-                        )
-                    }
                 }
                 Spacer(Modifier.height(6.dp))
                 CompactOutlinedTextField(

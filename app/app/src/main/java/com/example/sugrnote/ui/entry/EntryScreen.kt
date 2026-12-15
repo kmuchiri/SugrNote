@@ -30,6 +30,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.AlertDialog
@@ -42,6 +43,7 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -49,6 +51,7 @@ import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -71,9 +74,17 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.sugrnote.domain.model.ExerciseTiming
+import com.example.sugrnote.domain.model.GlucoseStatus
+import com.example.sugrnote.domain.model.GlucoseUnit
 import com.example.sugrnote.domain.model.InsulinType
 import com.example.sugrnote.domain.util.DateTimeUtils
+import com.example.sugrnote.domain.util.GlucoseUnitConverter
+import com.example.sugrnote.ui.common.SugrStatusPill
 import com.example.sugrnote.ui.overview.MyCustomFontFamily
+import com.example.sugrnote.ui.theme.StatusHigh
+import com.example.sugrnote.ui.theme.StatusInRange
+import com.example.sugrnote.ui.theme.StatusLow
+import androidx.compose.ui.graphics.Color
 
 /**
  * Compact outlined text field with reduced vertical height (42dp) and tight content padding
@@ -173,7 +184,36 @@ fun EntryScreen(
         }
     }
 
+    LaunchedEffect(viewModel.isDeleted) {
+        if (viewModel.isDeleted) {
+            Toast.makeText(context, "Entry deleted", Toast.LENGTH_SHORT).show()
+            onNavigateBack()
+        }
+    }
+
     var showDateTimePicker by remember { mutableStateOf(false) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
+
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text("Delete Entry") },
+            text = { Text("Are you sure you want to delete this reading? This cannot be undone.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDeleteDialog = false
+                    viewModel.deleteEntry()
+                }) {
+                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
 
     if (viewModel.showUnusualValueDialog) {
         AlertDialog(
@@ -213,14 +253,25 @@ fun EntryScreen(
             TopAppBar(
                 title = {
                     Text(
-                        "Edit Sugr Note",
+                        if (viewModel.isEditing) "Edit Entry" else "New Entry",
                         fontFamily = MyCustomFontFamily,
-                        fontSize = 20.sp
+                        fontSize = 22.sp
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                actions = {
+                    if (viewModel.isEditing) {
+                        IconButton(onClick = { showDeleteDialog = true }) {
+                            Icon(
+                                imageVector = Icons.Default.Delete,
+                                contentDescription = "Delete entry",
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -325,21 +376,47 @@ fun EntryScreen(
                 }
             }
 
-            // 2. Glucose Reading Input (Slightly larger primary entry)
+            // 2. Glucose Reading Input (Hero entry with live status pill)
             Column {
-                Text(
-                    "Glucose (${prefs.glucoseUnit.displayLabel})",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Medium
-                )
+                val parsedDisplay = viewModel.glucoseValueText.toFloatOrNull()
+                val liveStatus = parsedDisplay?.takeIf { it > 0f }?.let { v ->
+                    val mgDl = GlucoseUnitConverter.toMgDl(v, prefs.glucoseUnit)
+                    GlucoseStatus.fromValue(mgDl, prefs.lowThresholdMgDl, prefs.highThresholdMgDl)
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "Glucose",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Medium
+                    )
+                    if (liveStatus != null) {
+                        val (label, color) = when (liveStatus) {
+                            GlucoseStatus.LOW -> "Low" to StatusLow
+                            GlucoseStatus.IN_RANGE -> "In Range" to StatusInRange
+                            GlucoseStatus.HIGH -> "High" to StatusHigh
+                        }
+                        SugrStatusPill(
+                            text = label,
+                            containerColor = color.copy(alpha = 0.2f),
+                            contentColor = color
+                        )
+                    }
+                }
                 Spacer(Modifier.height(6.dp))
                 CompactOutlinedTextField(
                     value = viewModel.glucoseValueText,
                     onValueChange = { viewModel.onGlucoseValueChanged(it) },
                     modifier = Modifier.fillMaxWidth(),
-                    height = 48.dp,
-                    textStyle = MaterialTheme.typography.titleMedium.copy(
-                        fontSize = 18.sp,
+                    height = 52.dp,
+                    placeholder = if (prefs.glucoseUnit == GlucoseUnit.MMOL_L) "e.g. 6.5" else "e.g. 115",
+                    trailingText = prefs.glucoseUnit.displayLabel,
+                    textStyle = MaterialTheme.typography.titleLarge.copy(
+                        fontSize = 20.sp,
                         fontWeight = FontWeight.SemiBold
                     ),
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
@@ -621,71 +698,58 @@ fun EntryScreen(
                 }
             }
 
-            // 6. Food & Carb amount (Side-by-side Row)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.Top
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("Food", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium)
-                    Spacer(Modifier.height(6.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(
-                            selected = viewModel.hasFood,
-                            onClick = { viewModel.onHasFoodChanged(true) },
-                            label = { Text("Yes", style = MaterialTheme.typography.labelMedium) },
-                            modifier = Modifier.height(36.dp),
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                            )
+            // 6. Food & Carb amount (Clean toggle + inline carbs field)
+            Column {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Text(
+                            "Food & Carbs",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Medium
                         )
-                        FilterChip(
-                            selected = !viewModel.hasFood,
-                            onClick = { viewModel.onHasFoodChanged(false) },
-                            label = { Text("No", style = MaterialTheme.typography.labelMedium) },
-                            modifier = Modifier.height(36.dp),
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                            )
+                        Text(
+                            if (viewModel.hasFood) "Enter estimated carbohydrates" else "Toggle on to log carbs",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
+                    Switch(
+                        checked = viewModel.hasFood,
+                        onCheckedChange = { viewModel.onHasFoodChanged(it) }
+                    )
                 }
 
-                Column(modifier = Modifier.weight(1f)) {
-                    AnimatedVisibility(
-                        visible = viewModel.hasFood,
-                        enter = expandHorizontally(expandFrom = Alignment.Start) + slideInHorizontally(initialOffsetX = { -it / 2 }),
-                        exit = shrinkHorizontally(shrinkTowards = Alignment.Start) + slideOutHorizontally(targetOffsetX = { -it / 2 }),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column {
-                            Text("Carb amount (g)", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium)
-                            Spacer(Modifier.height(6.dp))
-                            CompactOutlinedTextField(
-                                value = viewModel.carbAmountText,
-                                onValueChange = { viewModel.onCarbAmountChanged(it) },
-                                modifier = Modifier.fillMaxWidth(),
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                isError = viewModel.carbError != null,
-                                singleLine = true
+                AnimatedVisibility(visible = viewModel.hasFood) {
+                    Column(modifier = Modifier.padding(top = 8.dp)) {
+                        CompactOutlinedTextField(
+                            value = viewModel.carbAmountText,
+                            onValueChange = { viewModel.onCarbAmountChanged(it) },
+                            modifier = Modifier.fillMaxWidth(),
+                            placeholder = "e.g. 45",
+                            trailingText = "g",
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            isError = viewModel.carbError != null,
+                            singleLine = true
+                        )
+                        if (viewModel.carbError != null) {
+                            Text(
+                                text = viewModel.carbError!!,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(start = 4.dp, top = 2.dp)
                             )
-                            if (viewModel.carbError != null) {
-                                Text(
-                                    text = viewModel.carbError!!,
-                                    color = MaterialTheme.colorScheme.error,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    modifier = Modifier.padding(start = 4.dp, top = 2.dp)
-                                )
-                            }
                         }
                     }
                 }
             }
 
-            // 7. Notes (Collapsible)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+
+            // 7. Notes (Full-width tappable row)
             var showNotes by remember { mutableStateOf(viewModel.notesText.isNotBlank()) }
 
             LaunchedEffect(viewModel.notesText) {
@@ -696,21 +760,25 @@ fun EntryScreen(
 
             Column {
                 Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { showNotes = !showNotes }
+                        .padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("Notes", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium)
-                    IconButton(
-                        onClick = { showNotes = !showNotes },
-                        modifier = Modifier.size(28.dp)
-                    ) {
-                        Icon(
-                            imageVector = if (showNotes) Icons.Default.Remove else Icons.Default.Add,
-                            contentDescription = if (showNotes) "Hide notes" else "Show notes",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
+                    Text(
+                        text = if (showNotes) "Notes" else "Add a note",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Icon(
+                        imageVector = if (showNotes) Icons.Default.Remove else Icons.Default.Add,
+                        contentDescription = if (showNotes) "Hide notes" else "Show notes",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
                 }
 
                 AnimatedVisibility(visible = showNotes) {

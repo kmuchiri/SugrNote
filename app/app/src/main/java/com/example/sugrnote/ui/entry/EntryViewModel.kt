@@ -99,10 +99,17 @@ class EntryViewModel(
     var isSaved by mutableStateOf(false)
         private set
 
+    var isDeleted by mutableStateOf(false)
+        private set
+
     var showUnusualValueDialog by mutableStateOf(false)
         private set
 
     private var isEditMode = false
+    private var loadedEntry: GlucoseEntry? = null
+
+    val isEditing: Boolean
+        get() = isEditMode
 
     init {
         if (entryId != null) {
@@ -117,6 +124,7 @@ class EntryViewModel(
             // (not userPreferences.value which may still be the stateIn default)
             val prefs = preferencesFlow.first()
             repository.getEntryById(id)?.let { entry ->
+                loadedEntry = entry
                 val instant = Instant.ofEpochMilli(entry.dateTime)
                 val zoneId = ZoneId.systemDefault()
                 date = instant.atZone(zoneId).toLocalDate()
@@ -264,6 +272,17 @@ class EntryViewModel(
 
     fun saveEntry() {
         performSave(skipRangeCheck = false)
+    }
+
+    fun deleteEntry() {
+        val target = loadedEntry ?: return
+        viewModelScope.launch {
+            repository.deleteEntry(target)
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                com.example.sugrnote.widget.AddEntryWidgetProvider.sendUpdateBroadcast(applicationContext)
+            }
+            isDeleted = true
+        }
     }
 
     private fun performSave(skipRangeCheck: Boolean) {

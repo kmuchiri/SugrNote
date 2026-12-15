@@ -408,11 +408,11 @@ private fun LogbookEntryCard(
         GlucoseStatus.HIGH -> StatusHigh
     }
 
-    val washAlpha = if (sugrColors.isDark) 0.24f else 0.16f
+    val washAlpha = 0.8f
     val gradientBrush = Brush.horizontalGradient(
         colorStops = arrayOf(
             0.0f to Color.Transparent,
-            0.45f to Color.Transparent,
+            0.7f to Color.Transparent,
             1.0f to statusColor.copy(alpha = washAlpha)
         )
     )

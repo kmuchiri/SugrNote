@@ -86,15 +86,6 @@ fun AppNavHost(
                 },
                 onEntryClick = { entryId ->
                     navController.navigate("${Routes.ENTRY}?entryId=$entryId")
-                },
-                onNavigateToInsights = {
-                    navController.navigate(Routes.INSIGHTS) {
-                        popUpTo(navController.graph.startDestinationId) {
-                            saveState = true
-                        }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
                 }
             )
         }

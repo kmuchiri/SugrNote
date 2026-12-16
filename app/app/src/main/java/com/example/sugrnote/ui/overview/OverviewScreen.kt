@@ -11,14 +11,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -30,15 +26,12 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.sugrnote.R
-import com.example.sugrnote.ui.common.SugrCard
 import com.example.sugrnote.ui.overview.components.InsulinIntake24hCard
 import com.example.sugrnote.ui.overview.components.LatestReadingCard
 import com.example.sugrnote.ui.overview.components.TrendsCard
@@ -53,8 +46,7 @@ fun OverviewScreen(
     viewModel: OverviewViewModel,
     trendsViewModel: com.example.sugrnote.ui.trends.TrendsViewModel,
     onAddEntry: () -> Unit,
-    onEntryClick: (Long) -> Unit = {},
-    onNavigateToInsights: () -> Unit = {}
+    onEntryClick: (Long) -> Unit = {}
 ) {
     val latestEntry by viewModel.latestEntry.collectAsState()
     val latestLongActingEntry by viewModel.latestLongActingEntry.collectAsState()
@@ -64,6 +56,7 @@ fun OverviewScreen(
     val selectedTimeRange by trendsViewModel.selectedTimeRange.collectAsState()
     val aggregatedData by trendsViewModel.aggregatedData.collectAsState()
     val trendsPeriodStats by trendsViewModel.periodStats.collectAsState()
+    val trendsInsulinStats by trendsViewModel.insulinStats.collectAsState()
 
     Scaffold(
         topBar = {
@@ -132,52 +125,9 @@ fun OverviewScreen(
                 onTimeRangeSelected = { trendsViewModel.setTimeRange(it) },
                 aggregatedData = aggregatedData,
                 periodStats = trendsPeriodStats,
+                insulinStats = trendsInsulinStats,
                 prefs = prefs
             )
-
-            // Compact entry point to the dedicated Insights tab
-            SugrCard(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = onNavigateToInsights,
-                contentPadding = 14.dp
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.BarChart,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(22.dp)
-                        )
-                        Spacer(Modifier.width(12.dp))
-                        Column {
-                            Text(
-                                text = "Explore Insights",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = "Est. HbA1c, mealtime averages, insulin balance & activity",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                        contentDescription = "Open Insights",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
 
             Spacer(Modifier.height(88.dp))
         }

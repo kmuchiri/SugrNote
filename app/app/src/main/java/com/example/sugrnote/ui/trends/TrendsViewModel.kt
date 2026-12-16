@@ -6,6 +6,7 @@ import com.example.sugrnote.data.repository.GlucoseRepository
 import com.example.sugrnote.data.settings.SettingsRepository
 import com.example.sugrnote.data.settings.UserPreferences
 import com.example.sugrnote.domain.util.GlucoseUnitConverter
+import com.example.sugrnote.ui.overview.InsulinPeriodStats
 import com.example.sugrnote.ui.overview.PeriodStats
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -115,6 +116,28 @@ class TrendsViewModel(
             PeriodStats(average, count, lowCount, inRangeCount, highCount, min, max)
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), PeriodStats(null, 0, 0, 0, 0, null, null))
+
+    val insulinStats: StateFlow<InsulinPeriodStats> = combine(
+        entriesFlow,
+        _selectedTimeRange
+    ) { entries, timeRange ->
+        val days = timeRange.days.coerceAtLeast(1)
+        val totalLong = entries.sumOf { (it.longActingUnits?.toDouble() ?: 0.0) }.toFloat()
+        val totalShort = entries.sumOf { (it.shortActingUnits?.toDouble() ?: 0.0) }.toFloat()
+        val total = totalLong + totalShort
+        val injectionsCount =
+            entries.count { it.longActingUnits != null } + entries.count { it.shortActingUnits != null }
+        if (injectionsCount > 0 || total > 0f) {
+            InsulinPeriodStats(
+                dailyAverage = total / days,
+                longActingAverage = totalLong / days,
+                shortActingAverage = totalShort / days,
+                injectionsCount = injectionsCount
+            )
+        } else {
+            InsulinPeriodStats(null, null, null, 0)
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), InsulinPeriodStats(null, null, null, 0))
 
     fun setTimeRange(range: TimeRange) {
         _selectedTimeRange.value = range

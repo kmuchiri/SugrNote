@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -44,13 +45,15 @@ fun InsulinIntakeSection(
                 Column {
                     Text(
                         text = "Insulin Intake",
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    Spacer(Modifier.height(6.dp))
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(
                             text = formatInsulinUnits(insulinStats.dailyAverage),
-                            style = MaterialTheme.typography.displayLarge
+                            style = MaterialTheme.typography.displaySmall,
+                            fontWeight = FontWeight.SemiBold
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(

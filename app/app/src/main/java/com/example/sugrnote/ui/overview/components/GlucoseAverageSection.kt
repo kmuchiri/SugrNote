@@ -43,14 +43,16 @@ fun GlucoseAverageSection(
             ) {
                 Column {
                     Text(
-                        text = "Average",
-                        style = MaterialTheme.typography.labelSmall,
+                        text = "Glucose Average",
+                        style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    Spacer(Modifier.height(6.dp))
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(
                             text = GlucoseUnitConverter.format(periodStats.average, prefs.glucoseUnit),
-                            style = MaterialTheme.typography.displayLarge
+                            style = MaterialTheme.typography.displaySmall,
+                            fontWeight = FontWeight.SemiBold
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(

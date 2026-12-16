@@ -65,7 +65,7 @@ fun OverviewScreen(
                     Text(
                         "SugrNote",
                         fontFamily = MyCustomFontFamily,
-                        fontSize = 28.sp
+                        fontSize = 24.sp
                     )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(

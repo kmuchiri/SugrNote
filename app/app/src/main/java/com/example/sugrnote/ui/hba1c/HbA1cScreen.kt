@@ -232,8 +232,7 @@ private fun HbA1cTestCard(
     onClick: () -> Unit,
     onDelete: () -> Unit
 ) {
-    // ADAG estimated average glucose formula: eAG (mg/dL) = 28.7 * A1c - 46.7
-    val eagMgDl = (28.7f * test.percentage - 46.7f).coerceAtLeast(0f)
+    val eagMgDl = HbA1cUtils.estimateAverageGlucoseMgDl(test.percentage)
     val eagFormatted = "${GlucoseUnitConverter.format(eagMgDl, prefs.glucoseUnit)} ${prefs.glucoseUnit.displayLabel}"
 
     SugrCard(

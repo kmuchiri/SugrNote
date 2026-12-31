@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.example.sugrnote.data.settings.UserPreferences
 import com.example.sugrnote.ui.common.SugrCard
+import com.example.sugrnote.ui.common.SugrSectionHeader
 import com.example.sugrnote.ui.overview.InsulinPeriodStats
 import com.example.sugrnote.ui.overview.PeriodStats
 import com.example.sugrnote.ui.trends.TimeRange
@@ -54,7 +55,21 @@ fun TrendsCard(
     val coroutineScope = rememberCoroutineScope()
 
     SugrCard(modifier = modifier) {
-        Spacer(Modifier.height(12.dp))
+        SugrSectionHeader(title = "Glucose Trend")
+
+        // Trend Graph
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(240.dp)
+                .padding(top = 12.dp, bottom = 12.dp)
+        ) {
+            TrendsGraph(
+                data = aggregatedData,
+                prefs = prefs,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
 
         // Time Range Selector
         SingleChoiceSegmentedButtonRow(
@@ -76,19 +91,7 @@ fun TrendsCard(
             }
         }
 
-        // Trend Graph
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(240.dp)
-                .padding(top = 14.dp, bottom = 12.dp)
-        ) {
-            TrendsGraph(
-                data = aggregatedData,
-                prefs = prefs,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        }
+        Spacer(Modifier.height(14.dp))
 
         // Carousel for Glucose Average & Insulin Intake
         HorizontalPager(

@@ -5,6 +5,7 @@ import com.example.sugrnote.data.settings.UserPreferences
 import com.example.sugrnote.domain.model.GlucoseUnit
 import com.example.sugrnote.domain.model.Period
 import com.example.sugrnote.domain.util.GlucoseUnitConverter
+import com.example.sugrnote.domain.util.HbA1cUtils
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -153,8 +154,8 @@ object ExportDataCalculator {
         val sd = sqrt(variance).toFloat()
         val cv = if (avg > 0f) (sd / avg) * 100f else null
 
-        // GMI / Estimated HbA1c: 3.31 + (0.02392 * mean_mg_dl)
-        val gmi = 3.31f + (0.02392f * avg)
+        // Estimated HbA1c from eAG: 28.7 * A1C - 46.7 = eAG => A1C = (eAG + 46.7) / 28.7
+        val estimatedHbA1c = HbA1cUtils.estimateA1cPercentage(avg)
 
         var veryLow = 0
         var low = 0
@@ -184,7 +185,7 @@ object ExportDataCalculator {
             maxMgDl = max,
             standardDeviation = sd,
             coefficientOfVariation = cv,
-            estimatedHbA1c = gmi,
+            estimatedHbA1c = estimatedHbA1c,
             veryLowCount = veryLow,
             lowCount = low,
             inRangeCount = inRange,

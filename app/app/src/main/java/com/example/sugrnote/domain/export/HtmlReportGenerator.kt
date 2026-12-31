@@ -316,9 +316,9 @@ object HtmlReportGenerator {
                 <div class="metric-sub">$avgGlucoseMgDl mg/dL</div>
             </div>
             <div class="metric-box">
-                <div class="metric-label">Est. HbA1c (GMI)</div>
+                <div class="metric-label">Est. HbA1c</div>
                 <div class="metric-value">$gmiDisplay</div>
-                <div class="metric-sub">Calculated GMI</div>
+                <div class="metric-sub">Estimated from eAG</div>
             </div>
             <div class="metric-box">
                 <div class="metric-label">Glycemic Variability</div>

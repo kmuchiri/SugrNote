@@ -15,7 +15,7 @@ data class GlucoseMetricSummary(
     val maxMgDl: Float?,
     val standardDeviation: Float?,
     val coefficientOfVariation: Float?, // % (SD / Mean * 100)
-    val estimatedHbA1c: Float?, // GMI = 3.31 + (0.02392 * mean_mg_dl)
+    val estimatedHbA1c: Float?, // A1C = (eAG + 46.7) / 28.7
     val veryLowCount: Int,      // < 54 mg/dL (< 3.0 mmol/L)
     val lowCount: Int,          // 54 - 69 mg/dL (3.0 - 3.8 mmol/L)
     val inRangeCount: Int,      // 70 - 180 mg/dL (or user threshold)

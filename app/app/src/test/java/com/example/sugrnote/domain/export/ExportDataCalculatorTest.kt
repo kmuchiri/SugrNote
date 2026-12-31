@@ -55,11 +55,11 @@ class ExportDataCalculatorTest {
 
         // Target TIR % is 2 / 6 = 33.33%
         assertEquals(33.33f, metrics.inRangePercentage, 0.1f)
-        // Est. HbA1c (GMI): 3.31 + 0.02392 * avg
+        // Est. HbA1c from eAG: (avg + 46.7) / 28.7
         val avg = (45f + 65f + 120f + 150f + 200f + 280f) / 6f
         assertEquals(avg, metrics.averageMgDl!!, 0.01f)
-        val expectedGmi = 3.31f + (0.02392f * avg)
-        assertEquals(expectedGmi, metrics.estimatedHbA1c!!, 0.01f)
+        val expectedA1c = (avg + 46.7f) / 28.7f
+        assertEquals(expectedA1c, metrics.estimatedHbA1c!!, 0.01f)
         assertNotNull(metrics.standardDeviation)
         assertNotNull(metrics.coefficientOfVariation)
     }

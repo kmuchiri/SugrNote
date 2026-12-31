@@ -59,7 +59,7 @@ fun InsulinIntake24hCard(
             InsulinDoseAccentRow(
                 accentColor = sugrColors.longActing,
                 unitsText = longUnits?.let { "${formatInsulinUnits(it)}u" } ?: "—",
-                label = "Long-Acting",
+                label = "Basal",
                 timeText = longTime ?: "None",
                 hasValue = longUnits != null
             )
@@ -77,7 +77,7 @@ fun InsulinIntake24hCard(
             InsulinDoseAccentRow(
                 accentColor = sugrColors.shortActing,
                 unitsText = shortUnits?.let { "${formatInsulinUnits(it)}u" } ?: "—",
-                label = "Short-Acting",
+                label = "Bolus",
                 timeText = shortTime ?: "None",
                 hasValue = shortUnits != null
             )

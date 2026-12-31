@@ -95,4 +95,22 @@ class HbA1cUtilsTest {
         val test = HbA1cTest(id = 1L, percentage = 6.4f, dateTakenEpochDay = expected.toEpochDay())
         assertEquals(expected, test.toLocalDate())
     }
+
+    @Test
+    fun estimateAverageGlucoseMgDl_usesAdagFormula() {
+        // 28.7 * 6.0 - 46.7 = 125.5
+        assertEquals(125.5f, HbA1cUtils.estimateAverageGlucoseMgDl(6.0f), 0.01f)
+        // 28.7 * 7.0 - 46.7 = 154.2
+        assertEquals(154.2f, HbA1cUtils.estimateAverageGlucoseMgDl(7.0f), 0.01f)
+        // Clamps negative values to 0
+        assertEquals(0f, HbA1cUtils.estimateAverageGlucoseMgDl(1.0f), 0.01f)
+    }
+
+    @Test
+    fun estimateA1cPercentage_invertsAdagFormula() {
+        // (125.5 + 46.7) / 28.7 = 6.0
+        assertEquals(6.0f, HbA1cUtils.estimateA1cPercentage(125.5f), 0.01f)
+        // (154.2 + 46.7) / 28.7 = 7.0
+        assertEquals(7.0f, HbA1cUtils.estimateA1cPercentage(154.2f), 0.01f)
+    }
 }

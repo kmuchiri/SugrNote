@@ -35,6 +35,20 @@ object HbA1cUtils {
     fun formatInputValue(percentage: Float): String =
         String.format(Locale.US, "%.1f", percentage)
 
+    /**
+     * Estimates average blood glucose (eAG) in mg/dL from an A1C percentage using:
+     * 28.7 * A1C - 46.7 = eAG
+     */
+    fun estimateAverageGlucoseMgDl(a1cPercent: Float): Float =
+        (28.7f * a1cPercent - 46.7f).coerceAtLeast(0f)
+
+    /**
+     * Estimates A1C percentage from average blood glucose (eAG) in mg/dL using:
+     * 28.7 * A1C - 46.7 = eAG  =>  A1C = (eAG + 46.7) / 28.7
+     */
+    fun estimateA1cPercentage(averageGlucoseMgDl: Float): Float =
+        (averageGlucoseMgDl + 46.7f) / 28.7f
+
     fun localDateToUtcMillis(date: LocalDate): Long =
         date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
 

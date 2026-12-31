@@ -100,7 +100,7 @@ fun LatestReadingCard(
 
                 Text(
                     text = GlucoseUnitConverter.format(entry.glucoseMgDl, prefs.glucoseUnit),
-                    style = MaterialTheme.typography.displayLarge,
+                    style = MaterialTheme.typography.displaySmall,
                     color = latestCardContentColor
                 )
                 Row(

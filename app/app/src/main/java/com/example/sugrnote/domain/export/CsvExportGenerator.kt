@@ -34,7 +34,7 @@ object CsvExportGenerator {
             sb.appendLine("Metric,Value")
             sb.appendLine("Total Readings,${data.overallMetrics.count}")
             sb.appendLine("Average Glucose,${data.overallMetrics.averageMgDl?.let { GlucoseUnitConverter.format(it, prefs.glucoseUnit) } ?: "N/A"} $unitLabel (${data.overallMetrics.averageMgDl?.let { "%.1f".format(it) } ?: "N/A"} mg/dL)")
-            sb.appendLine("Estimated HbA1c (GMI),${data.overallMetrics.estimatedHbA1c?.let { "%.1f%%".format(it) } ?: "N/A"}")
+            sb.appendLine("Estimated HbA1c,${data.overallMetrics.estimatedHbA1c?.let { "%.1f%%".format(it) } ?: "N/A"}")
             sb.appendLine("Standard Deviation (SD),${data.overallMetrics.standardDeviation?.let { "%.1f".format(it) } ?: "N/A"} mg/dL")
             sb.appendLine("Coefficient of Variation (% CV),${data.overallMetrics.coefficientOfVariation?.let { "%.1f%%".format(it) } ?: "N/A"}")
             sb.appendLine("Time In Range (${tirLabels.inRangeLabel}),${"%.1f%%".format(data.overallMetrics.inRangePercentage)} (${data.overallMetrics.inRangeCount} readings)")

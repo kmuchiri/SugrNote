@@ -24,6 +24,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.DinnerDining
 import androidx.compose.material.icons.filled.Medication
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material3.Card
@@ -59,6 +61,7 @@ import com.example.sugrnote.data.settings.UserPreferences
 import com.example.sugrnote.domain.model.ExerciseTiming
 import com.example.sugrnote.domain.model.GlucoseStatus
 import com.example.sugrnote.domain.model.InsulinType
+import com.example.sugrnote.domain.model.Period
 import com.example.sugrnote.domain.util.DateTimeUtils
 import com.example.sugrnote.domain.util.GlucoseUnitConverter
 import com.example.sugrnote.ui.common.SugrCard
@@ -489,10 +492,12 @@ private fun LogbookEntryCard(
 
                 // Right: Larger, right-aligned modifier icons (replacing delete icon)
                 val hasInsulin = entry.insulinType != InsulinType.NONE
-                val hasFood = entry.hasFood
+                val isAfterMeal = entry.period.isAfterMeal
+                val hasFood = entry.hasFood && !isAfterMeal
+                val isBeforeSleep = entry.period == Period.BEFORE_SLEEP
                 val hasExercise = entry.exerciseTiming != ExerciseTiming.NONE
 
-                if (hasInsulin || hasFood || hasExercise) {
+                if (hasInsulin || hasFood || isAfterMeal || isBeforeSleep || hasExercise) {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -514,6 +519,20 @@ private fun LogbookEntryCard(
                                 icon = Icons.Default.Medication,
                                 contentDescription = "Insulin taken",
                                 tint = insulinTint
+                            )
+                        }
+                        if (isBeforeSleep) {
+                            ModifierIconBadge(
+                                icon = Icons.Default.DarkMode,
+                                contentDescription = "Before sleep",
+                                tint = sugrColors.sleepAccent
+                            )
+                        }
+                        if (isAfterMeal) {
+                            ModifierIconBadge(
+                                icon = Icons.Default.DinnerDining,
+                                contentDescription = "After meal",
+                                tint = sugrColors.foodAccent
                             )
                         }
                         if (hasFood) {

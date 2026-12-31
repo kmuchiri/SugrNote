@@ -38,6 +38,8 @@ val FoodAccentLight = Color(0xFFEF6C00)
 val FoodAccentDark = Color(0xFFFFB74D)
 val ExerciseAccentLight = Color(0xFF00897B)
 val ExerciseAccentDark = Color(0xFF4DB6AC)
+val SleepAccentLight = Color(0xFF7E57C2)
+val SleepAccentDark = Color(0xFFB39DDB)
 
 // Surface variants
 val SurfaceDark = Color(0xFF1A1C1E)

@@ -13,6 +13,12 @@ enum class Period {
     BEFORE_SLEEP,
     RANDOM;
 
+    val isAfterMeal: Boolean
+        get() = when (this) {
+            AFTER_BREAKFAST, AFTER_LUNCH, AFTER_SNACK, AFTER_DINNER -> true
+            else -> false
+        }
+
     val displayLabel: String
         get() = when (this) {
             FASTING -> "Fasting"

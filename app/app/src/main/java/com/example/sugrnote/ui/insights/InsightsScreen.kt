@@ -17,6 +17,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -64,45 +65,58 @@ fun InsightsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 16.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            SingleChoiceSegmentedButtonRow(
+            Surface(
+                color = MaterialTheme.colorScheme.background,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                StatsPeriod.entries.forEachIndexed { index, period ->
-                    SegmentedButton(
-                        shape = SegmentedButtonDefaults.itemShape(
-                            index = index,
-                            count = StatsPeriod.entries.size,
-                            baseShape = RoundedCornerShape(10.dp)
-                        ),
-                        onClick = { viewModel.selectPeriod(period) },
-                        selected = state.selectedPeriod == period,
-                        icon = {}
-                    ) {
-                        Text(period.label, maxLines = 1)
+                SingleChoiceSegmentedButtonRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                ) {
+                    StatsPeriod.entries.forEachIndexed { index, period ->
+                        SegmentedButton(
+                            shape = SegmentedButtonDefaults.itemShape(
+                                index = index,
+                                count = StatsPeriod.entries.size,
+                                baseShape = RoundedCornerShape(10.dp)
+                            ),
+                            onClick = { viewModel.selectPeriod(period) },
+                            selected = state.selectedPeriod == period,
+                            icon = {}
+                        ) {
+                            Text(period.label, maxLines = 1)
+                        }
                     }
                 }
             }
 
-            GlycemicControlCard(state = state)
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp)
+                    .padding(top = 6.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                GlycemicControlCard(state = state)
 
-            MealtimePatternsCard(state = state)
+                MealtimePatternsCard(state = state)
 
-            InsulinBalanceCard(
-                insulin = state.insulin,
-                is24h = is24h
-            )
+                InsulinBalanceCard(
+                    insulin = state.insulin,
+                    is24h = is24h
+                )
 
-            NutritionActivityCard(
-                nutrition = state.nutritionActivity,
-                prefs = state.prefs,
-                is24h = is24h
-            )
+                NutritionActivityCard(
+                    nutrition = state.nutritionActivity,
+                    prefs = state.prefs,
+                    is24h = is24h
+                )
 
-            Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(24.dp))
+            }
         }
     }
 }

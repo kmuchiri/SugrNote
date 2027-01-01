@@ -4,6 +4,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.Locale
+import kotlin.math.roundToInt
 
 object HbA1cUtils {
     const val MIN_PERCENTAGE = 2.0f
@@ -34,6 +35,16 @@ object HbA1cUtils {
 
     fun formatInputValue(percentage: Float): String =
         String.format(Locale.US, "%.1f", percentage)
+
+    /**
+     * Converts HbA1c from NGSP (%) to IFCC (mmol/mol) using:
+     * IFCC (mmol/mol) = (NGSP (%) - 2.15) * 10.929
+     */
+    fun percentageToMmolMol(percentage: Float): Int =
+        ((percentage - 2.15f) * 10.929f).roundToInt().coerceAtLeast(0)
+
+    fun formatMmolMol(percentage: Float): String =
+        "${percentageToMmolMol(percentage)} mmol/mol"
 
     /**
      * Estimates average blood glucose (eAG) in mg/dL from an A1C percentage using:

@@ -26,10 +26,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.sugrnote.domain.util.DateTimeUtils
 import com.example.sugrnote.domain.util.GlucoseUnitConverter
 import com.example.sugrnote.domain.util.HbA1cUtils
 import com.example.sugrnote.ui.common.SugrCard
@@ -37,12 +37,12 @@ import com.example.sugrnote.ui.common.SugrSectionHeader
 import com.example.sugrnote.ui.common.pluralize
 import com.example.sugrnote.ui.insights.InsightsUiState
 import com.example.sugrnote.ui.overview.StatsPeriod
-import com.example.sugrnote.ui.theme.LocalSugrColors
 import com.example.sugrnote.ui.theme.StatusHigh
 import com.example.sugrnote.ui.theme.StatusInRange
 import com.example.sugrnote.ui.theme.StatusLow
 import com.example.sugrnote.ui.theme.StatusVeryHigh
 import com.example.sugrnote.ui.theme.StatusVeryLow
+import com.example.sugrnote.ui.theme.LocalSugrColors
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -53,7 +53,6 @@ fun GlycemicControlCard(
 ) {
     val metrics = state.metrics
     val prefs = state.prefs
-    val sugrColors = LocalSugrColors.current
     val is24h = state.selectedPeriod == StatsPeriod.HOURS_24
 
     val subtitle = if (metrics.count > 0) {
@@ -87,9 +86,11 @@ fun GlycemicControlCard(
         val total = metrics.count.toFloat()
         val tirPct = (metrics.inRangeCount / total) * 100f
         val cv = metrics.coefficientOfVariation
+        val sd = metrics.standardDeviation
         val gmi = metrics.estimatedHbA1c
+        val latestLab = state.latestLabHbA1c
 
-        // 3 KPI tiles: Est. HbA1c, Time in Range, Variability (CV%)
+        // Row 1: Est. HbA1c and Latest Lab HbA1c
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -106,6 +107,42 @@ fun GlycemicControlCard(
                 valueColor = MaterialTheme.colorScheme.onSurface
             )
 
+            if (latestLab != null) {
+                val labEagMgDl = HbA1cUtils.estimateAverageGlucoseMgDl(latestLab.percentage)
+                KpiMiniTile(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                    label = "Latest Lab HbA1c",
+                    labelIcon = Icons.Default.Science,
+                    value = HbA1cUtils.formatPercentage(latestLab.percentage),
+                    subLabel = HbA1cUtils.formatMmolMol(latestLab.percentage),
+                    extraSubLabel = "Avg ${GlucoseUnitConverter.format(labEagMgDl, prefs.glucoseUnit)} ${prefs.glucoseUnit.displayLabel}",
+                    valueColor = MaterialTheme.colorScheme.onSurface
+                )
+            } else {
+                KpiMiniTile(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                    label = "Latest Lab HbA1c",
+                    labelIcon = Icons.Default.Science,
+                    value = "—",
+                    subLabel = "No lab recorded",
+                    valueColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        Spacer(Modifier.height(8.dp))
+
+        // Row 2: In Range %, Variability (CV%), and Standard Deviation
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             KpiMiniTile(
                 modifier = Modifier
                     .weight(1f)
@@ -133,47 +170,16 @@ fun GlycemicControlCard(
                     else -> StatusHigh
                 }
             )
-        }
 
-        // Latest Lab HbA1c comparison strip if recorded
-        state.latestLabHbA1c?.let { lab ->
-            Spacer(Modifier.height(10.dp))
-            Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = sugrColors.subtleTileContainer,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.Science,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = "Latest Lab HbA1c",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Text(
-                        text = "${HbA1cUtils.formatPercentage(lab.percentage)} · ${
-                            DateTimeUtils.formatDate(lab.toLocalDate(), prefs)
-                        }",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-            }
+            KpiMiniTile(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
+                label = "Std. Dev.",
+                value = sd?.let { GlucoseUnitConverter.format(it, prefs.glucoseUnit) } ?: "—",
+                subLabel = prefs.glucoseUnit.displayLabel,
+                valueColor = MaterialTheme.colorScheme.onSurface
+            )
         }
 
         Spacer(Modifier.height(14.dp))
@@ -259,7 +265,9 @@ private fun KpiMiniTile(
     value: String,
     subLabel: String,
     valueColor: Color,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    labelIcon: ImageVector? = null,
+    extraSubLabel: String? = null
 ) {
     val sugrColors = LocalSugrColors.current
     Surface(
@@ -271,13 +279,24 @@ private fun KpiMiniTile(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (labelIcon != null) {
+                    Icon(
+                        imageVector = labelIcon,
+                        contentDescription = null,
+                        modifier = Modifier.size(14.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(Modifier.width(4.dp))
+                }
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
             Spacer(Modifier.height(4.dp))
             Text(
                 text = value,
@@ -287,13 +306,24 @@ private fun KpiMiniTile(
                 maxLines = 1
             )
             Spacer(Modifier.height(2.dp))
-            Text(
-                text = subLabel,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            Column {
+                Text(
+                    text = subLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (extraSubLabel != null) {
+                    Text(
+                        text = extraSubLabel,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
         }
     }
 }

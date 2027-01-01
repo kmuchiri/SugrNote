@@ -113,4 +113,15 @@ class HbA1cUtilsTest {
         // (154.2 + 46.7) / 28.7 = 7.0
         assertEquals(7.0f, HbA1cUtils.estimateA1cPercentage(154.2f), 0.01f)
     }
+
+    @Test
+    fun percentageToMmolMol_usesIfccFormula() {
+        assertEquals(31, HbA1cUtils.percentageToMmolMol(5.0f))
+        assertEquals(42, HbA1cUtils.percentageToMmolMol(6.0f))
+        assertEquals(48, HbA1cUtils.percentageToMmolMol(6.5f))
+        assertEquals(53, HbA1cUtils.percentageToMmolMol(7.0f))
+        assertEquals(64, HbA1cUtils.percentageToMmolMol(8.0f))
+        assertEquals(0, HbA1cUtils.percentageToMmolMol(1.0f))
+        assertEquals("48 mmol/mol", HbA1cUtils.formatMmolMol(6.5f))
+    }
 }
